@@ -13,14 +13,16 @@ function Badge({ level }: { level: LowStockItem['level'] }) {
 
 export function LowStockAlertPanel({ items }: { items: LowStockItem[] }) {
   return (
-    <section className="rounded-lg border border-line bg-surface">
-      <h2 className="border-b border-line px-4 py-3 font-semibold">Restock list</h2>
+    <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+      <h2 className="border-b border-line px-4 py-3 font-semibold text-forest">
+        Restock list
+      </h2>
       {items.length === 0 ? (
         <p className="p-4 text-muted">No products are low on stock.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-muted">
+            <thead className="bg-canvas text-muted">
               <tr>
                 {[
                   'Product',
@@ -38,7 +40,7 @@ export function LowStockAlertPanel({ items }: { items: LowStockItem[] }) {
             </thead>
             <tbody className="tabular-nums">
               {items.map((item) => (
-                <tr key={item.id} className="border-t border-line">
+                <tr key={item.id} className="border-t border-line hover:bg-canvas">
                   <td className="px-4 py-2">
                     {item.name}
                     <div className="text-xs text-muted">{item.sku}</div>
@@ -49,7 +51,9 @@ export function LowStockAlertPanel({ items }: { items: LowStockItem[] }) {
                   <td className="px-4 py-2">{item.stock_quantity}</td>
                   <td className="px-4 py-2">{item.daily_rate}</td>
                   <td className="px-4 py-2">{item.days_of_cover ?? 'No recent sales'}</td>
-                  <td className="px-4 py-2 font-semibold">{item.suggested_order_qty}</td>
+                  <td className="px-4 py-2 text-base font-semibold text-terracotta">
+                    {item.suggested_order_qty}
+                  </td>
                 </tr>
               ))}
             </tbody>
