@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { CURRENCY_SYMBOL } from '@/config/constants'
-import type { CartItem } from '../store/useCartStore'
-
+import type { CartItem } from '@/features/pos/store/useCartStore'
 export interface Receipt {
   items: CartItem[]
   total: number

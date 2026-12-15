@@ -32,13 +32,17 @@ export const useCartStore = create<CartState>()((set) => ({
 
   // A quantity of 0 or less removes the line.
   setQuantity: (productId, quantity) =>
-    set(({ items }) => ({
-      items: items.flatMap((i) => {
-        if (i.product.id !== productId) return [i]
-        const next = Math.min(Math.floor(quantity), i.product.stock_quantity)
-        return next > 0 ? [{ ...i, quantity: next }] : []
-      }),
-    })),
+    set(({ items }) => {
+      // Ignore NaN or Infinity, for example from a typed quantity field.
+      if (!Number.isFinite(quantity)) return { items }
+      return {
+        items: items.flatMap((i) => {
+          if (i.product.id !== productId) return [i]
+          const next = Math.min(Math.floor(quantity), i.product.stock_quantity)
+          return next > 0 ? [{ ...i, quantity: next }] : []
+        }),
+      }
+    }),
 
   removeItem: (productId) => set(({ items }) => ({ items: items.filter((i) => i.product.id !== productId) })),
 

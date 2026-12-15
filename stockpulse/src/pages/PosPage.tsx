@@ -3,7 +3,7 @@ import { CURRENCY_SYMBOL } from '@/config/constants'
 import { ProductGrid } from '@/features/pos/components/ProductGrid'
 import { ReceiptModal, type Receipt } from '@/features/pos/components/ReceiptModal'
 import { sampleProducts } from '@/features/pos/components/sampleProducts'
-import { useShortcuts } from '@/features/pos/components/useShortcuts'
+import { useShortcuts } from '@/features/pos/hooks/useShortcuts'
 import { selectTotal, useCartStore } from '@/features/pos/store/useCartStore'
 
 export function PosPage() {
