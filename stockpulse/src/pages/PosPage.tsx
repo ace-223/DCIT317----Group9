@@ -3,6 +3,7 @@ import { CURRENCY_SYMBOL } from '@/config/constants'
 import { ProductGrid } from '@/features/pos/components/ProductGrid'
 import { ReceiptModal, type Receipt } from '@/features/pos/components/ReceiptModal'
 import { sampleProducts } from '@/features/pos/components/sampleProducts'
+import { useShortcuts } from '@/features/pos/components/useShortcuts'
 import { selectTotal, useCartStore } from '@/features/pos/store/useCartStore'
 
 export function PosPage() {
@@ -15,9 +16,12 @@ export function PosPage() {
 
   // Temporary: R8's checkout will save the sale before the receipt shows.
   const completeSale = () => {
+    if (items.length === 0) return
     setReceipt({ items, total, date: new Date() })
     clear()
   }
+
+  useShortcuts(completeSale)
 
   return (
     <main className="p-4 md:p-6">
