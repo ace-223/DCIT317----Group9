@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { CURRENCY_SYMBOL } from '@/config/constants'
 import { ProductGrid } from '@/features/pos/components/ProductGrid'
+import { ReceiptModal, type Receipt } from '@/features/pos/components/ReceiptModal'
 import { sampleProducts } from '@/features/pos/components/sampleProducts'
 import { selectTotal, useCartStore } from '@/features/pos/store/useCartStore'
 
@@ -8,6 +10,14 @@ export function PosPage() {
   const total = useCartStore(selectTotal)
   const setQuantity = useCartStore((s) => s.setQuantity)
   const clear = useCartStore((s) => s.clear)
+
+  const [receipt, setReceipt] = useState<Receipt | null>(null)
+
+  // Temporary: R8's checkout will save the sale before the receipt shows.
+  const completeSale = () => {
+    setReceipt({ items, total, date: new Date() })
+    clear()
+  }
 
   return (
     <main className="p-4 md:p-6">
@@ -34,11 +44,15 @@ export function PosPage() {
           <p className="mt-3 border-t border-line pt-3 text-lg font-semibold tabular-nums">
             Total: {CURRENCY_SYMBOL} {total.toFixed(2)}
           </p>
+          <button type="button" onClick={completeSale} disabled={items.length === 0} className="mt-3 w-full rounded-lg bg-forest py-3 text-white disabled:opacity-50">
+            Complete sale
+          </button>
           <button type="button" onClick={clear} disabled={items.length === 0} className="mt-2 text-terracotta disabled:opacity-50">
             Clear cart
           </button>
         </aside>
       </div>
+      {receipt && <ReceiptModal receipt={receipt} onClose={() => setReceipt(null)} />}
     </main>
   )
 }
