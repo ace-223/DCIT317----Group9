@@ -1,18 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 import { PackageX, TriangleAlert, Wallet, type LucideIcon } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
-import { CURRENCY_SYMBOL } from '@/config/constants'
+import { StatCard } from '@/components/ui/StatCard'
 import { fetchLowStock } from '@/features/analytics/api/lowStockApi'
 import { LowStockAlertPanel } from '@/features/analytics/components/LowStockAlertPanel'
 import { getQueuedCount, subscribeToQueue } from '@/features/pos/offline/offlineQueue'
+import { formatCurrency } from '@/utils/formatCurrency'
 
-// TODO: swap for R2's StatCard and formatCurrency when they are merged.
 const TONES = {
-  crit: { card: 'border-t-crit-fg', icon: 'bg-crit-bg text-crit-fg' },
-  warn: { card: 'border-t-warn-fg', icon: 'bg-warn-bg text-warn-fg' },
-  ok: { card: 'border-t-ok-fg', icon: 'bg-ok-bg text-ok-fg' },
+  crit: { border: 'border-t-crit-fg', icon: 'text-crit-fg' },
+  warn: { border: 'border-t-warn-fg', icon: 'text-warn-fg' },
+  ok: { border: 'border-t-ok-fg', icon: 'text-ok-fg' },
 }
 
+// TODO(R2): StatCard has no tone prop yet. Replace this wrapper when it does.
 function Stat({
   label,
   value,
@@ -25,17 +26,12 @@ function Stat({
   icon: LucideIcon
 }) {
   return (
-    <div
-      className={`flex items-center justify-between rounded-xl border border-t-4 border-line bg-surface p-5 shadow-sm ${TONES[tone].card}`}
-    >
-      <div>
-        <p className="text-sm text-muted">{label}</p>
-        <p className="mt-1 text-3xl font-semibold tabular-nums">{value}</p>
-      </div>
-      <span className={`rounded-full p-3 ${TONES[tone].icon}`}>
-        <Icon className="size-6" aria-hidden="true" />
-      </span>
-    </div>
+    <StatCard
+      title={label}
+      value={value}
+      className={`border-t-4 ${TONES[tone].border}`}
+      icon={<Icon className={`size-6 ${TONES[tone].icon}`} aria-hidden="true" />}
+    />
   )
 }
 
@@ -53,6 +49,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-5 p-6">
+      {/* TODO(R3 shell): once AppShell wraps this page, delete this header; the Topbar shows the title. */}
       <header className="rounded-xl bg-forest p-6 text-surface">
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="mt-1 text-sm opacity-80">What needs restocking today</p>
@@ -89,7 +86,7 @@ export function DashboardPage() {
               label="Suggested order cost"
               tone="ok"
               icon={Wallet}
-              value={`${CURRENCY_SYMBOL}${cost.toFixed(2)}`}
+              value={formatCurrency(cost)}
             />
           </div>
           <LowStockAlertPanel items={items} />
