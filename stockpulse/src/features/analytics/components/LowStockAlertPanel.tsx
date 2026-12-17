@@ -1,15 +1,5 @@
+import { StockBadge } from '@/components/ui/StockBadge'
 import type { LowStockItem } from '../api/lowStockApi'
-
-// TODO: swap this badge for R2's StockBadge when it is merged.
-function Badge({ level }: { level: LowStockItem['level'] }) {
-  const style =
-    level === 'critical' ? 'bg-crit-bg text-crit-fg' : 'bg-warn-bg text-warn-fg'
-  return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${style}`}>
-      {level === 'critical' ? 'Out of stock' : 'Low'}
-    </span>
-  )
-}
 
 export function LowStockAlertPanel({ items }: { items: LowStockItem[] }) {
   return (
@@ -46,7 +36,10 @@ export function LowStockAlertPanel({ items }: { items: LowStockItem[] }) {
                     <div className="text-xs text-muted">{item.sku}</div>
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap">
-                    <Badge level={item.level} />
+                    <StockBadge
+                      status={item.level === 'critical' ? 'critical' : 'warning'}
+                      label={item.level === 'critical' ? 'Out of stock' : 'Low stock'}
+                    />
                   </td>
                   <td className="px-4 py-2">{item.stock_quantity}</td>
                   <td className="px-4 py-2">{item.daily_rate}</td>
