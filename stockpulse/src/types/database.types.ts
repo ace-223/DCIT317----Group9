@@ -28,6 +28,7 @@ export interface Product {
 
 export interface Sale {
   id: string
+  client_id: string
   receipt_number: number
   attendant_id: string
   total_amount: number
