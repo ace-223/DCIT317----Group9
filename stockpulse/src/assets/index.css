@@ -1,7 +1,8 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 
-/* Design tokens. Use these classes (bg-forest, text-terracotta, border-line...).
-   Never hardcode hex values in components. Owner: R1 (design). */
 @theme {
   --color-forest: #1b4332;
   --color-forest-hover: #143324;
@@ -21,16 +22,36 @@
   --color-crit-bg: #fee2e2;
   --color-crit-fg: #991b1b;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --radius-card: 0.875rem;
+  --shadow-soft: 0 1px 2px rgb(27 67 50 / 0.05), 0 10px 28px -14px rgb(27 67 50 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(27 67 50 / 0.06), 0 18px 36px -16px rgb(27 67 50 / 0.24);
 
   /* Animations: add the class, e.g. className="animate-cart-pulse" */
+   --animate-fade-up: fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 240ms ease-out both;
+  --animate-toast-in: toast-in 380ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
   --animate-cart-pulse: cart-pulse 320ms ease-out;
   --animate-drawer-in: drawer-in 220ms ease-out;
   --animate-pop-in: pop-in 260ms cubic-bezier(0.2, 1.2, 0.4, 1);
   --animate-shake: shake 360ms ease-in-out;
   --animate-shimmer: shimmer 1.4s linear infinite;
 
+   @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
   @keyframes cart-pulse {
     0% { transform: scale(1); }
     40% { transform: scale(1.06); }
@@ -58,6 +79,8 @@
 @layer base {
   html {
     background: var(--color-canvas);
+    scroll-behavior: smooth; 
+    color-scheme: light;
   }
   body {
     margin: 0;
@@ -70,9 +93,45 @@
     outline: 2px solid var(--color-terracotta);
     outline-offset: 2px;
   }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    font-weight: 600;
+  }
+  ::selection { background: rgb(200 90 50 / 0.18); }
 }
 
-/* Prices, SKUs, stock counts and timestamps: add Tailwind's `tabular-nums` class. */
+/* Card that rises slightly on hover */
+@utility lift {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+}
+
+/* Tactile press for buttons and product tiles */
+@utility press {
+  transition: transform 120ms ease;
+  &:active { transform: scale(0.97); }
+}
+
+/* Loading placeholder */
+@utility skeleton {
+  background: linear-gradient(90deg, var(--color-line) 25%, #f1f5f9 50%, var(--color-line) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+  border-radius: var(--radius-card);
+}
+
+/* Children fade up one after another: put on a grid or list parent */
+@utility stagger {
+  & > * { animation: var(--animate-fade-up); }
+  & > :nth-child(2) { animation-delay: 50ms; }
+  & > :nth-child(3) { animation-delay: 100ms; }
+  & > :nth-child(4) { animation-delay: 150ms; }
+  & > :nth-child(5) { animation-delay: 200ms; }
+  & > :nth-child(6) { animation-delay: 250ms; }
+  & > :nth-child(n+7) { animation-delay: 300ms; }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   *,
