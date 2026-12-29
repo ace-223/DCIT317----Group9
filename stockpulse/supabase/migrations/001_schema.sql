@@ -39,6 +39,8 @@ create table public.sale_items (
   product_id uuid not null references public.products (id),
   quantity int not null check (quantity > 0),
   unit_price numeric(10,2) not null check (unit_price >= 0),
+  -- cost at the time of sale: restocks change products.cost_price later
+  unit_cost numeric(10,2) not null check (unit_cost >= 0),
   subtotal numeric(10,2) generated always as (quantity * unit_price) stored
 );
 

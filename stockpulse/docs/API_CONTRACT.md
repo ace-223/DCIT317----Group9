@@ -1,9 +1,13 @@
-# API contract (proposed: R4 confirms and keeps this current)
+# API contract (confirmed; tell the R4 owner before changing it)
 
-Frontend talks to Supabase through `src/lib/supabase.ts`. Tables are in `src/types/database.types.ts`.
+Frontend talks to Supabase through `src/lib/supabase.ts`. Tables, views and RPCs are typed in `src/types/database.types.ts`.
 
 ## Tables
 `profiles`, `products`, `sales` (+ `client_id uuid unique`, see below), `sale_items`, `stock_movements`.
+
+Clients can only read `sales`, `sale_items` and `stock_movements`; the RPCs write them, so they must be `SECURITY DEFINER` and check who is calling. Only admins can write `products` directly.
+
+`process_sale` takes prices from `products`, never from the client, and saves both `unit_price` and `unit_cost` on each `sale_items` row. Margin reports use that saved `unit_cost`.
 
 ## RPCs
 | Function | Owner | Arguments | Returns / errors |
