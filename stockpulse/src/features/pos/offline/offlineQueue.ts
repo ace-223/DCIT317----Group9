@@ -14,6 +14,7 @@ export type NewSale = Pick<QueuedSale, 'payment_method' | 'items'> & {
 }
 
 const KEY = 'stockpulse.offlineSales'
+const FAILED_KEY = 'stockpulse.failedSales'
 const listeners = new Set<() => void>()
 
 export function getQueuedSales(): QueuedSale[] {
@@ -57,6 +58,43 @@ export function removeQueuedSale(clientId: string) {
 }
 
 export const getQueuedCount = () => getQueuedSales().length
+
+// Sales the database refused (for example not enough stock) are kept here, not lost,
+// so the attendant can see them and decide what to do.
+export interface FailedSale extends QueuedSale {
+  failed_at: string
+  reason: string
+}
+
+export function getFailedSales(): FailedSale[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(FAILED_KEY) ?? '[]')
+    return Array.isArray(parsed) ? (parsed as FailedSale[]) : []
+  } catch {
+    return []
+  }
+}
+
+export const getFailedCount = () => getFailedSales().length
+
+export function moveToFailed(sale: QueuedSale, reason: string) {
+  const failed = getFailedSales().filter((s) => s.client_id !== sale.client_id)
+  // Write the failed list first: a crash between the two writes leaves a copy in both
+  // places, which the next sync cleans up, instead of losing the sale.
+  localStorage.setItem(
+    FAILED_KEY,
+    JSON.stringify([...failed, { ...sale, failed_at: new Date().toISOString(), reason }]),
+  )
+  removeQueuedSale(sale.client_id)
+}
+
+export function dismissFailedSale(clientId: string) {
+  localStorage.setItem(
+    FAILED_KEY,
+    JSON.stringify(getFailedSales().filter((s) => s.client_id !== clientId)),
+  )
+  listeners.forEach((notify) => notify())
+}
 
 export function subscribeToQueue(listener: () => void) {
   listeners.add(listener)
