@@ -1,12 +1,32 @@
-import { Outlet } from 'react-router'
+
+import { Navigate, Outlet, useLocation } from 'react-router'
+import { useAuth } from '@/features/auth'
+
 import type { UserRole } from '@/types/auth.types'
 
 interface ProtectedRouteProps {
   allow?: UserRole[]
 }
 
-// TODO(R3): redirect to /login when signed out, and block roles not listed in `allow`.
-// Until then every route is open so other roles can build their pages.
-export function ProtectedRoute(_props: ProtectedRouteProps) {
+export function ProtectedRoute({ allow }: ProtectedRouteProps) {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-muted">Checking your session...</p>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: location }} />
+  }
+
+  if (allow && !allow.includes(user.role)) {
+    return <Navigate to="/pos" replace />
+  }
+
   return <Outlet />
 }
