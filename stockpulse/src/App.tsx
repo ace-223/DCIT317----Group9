@@ -1,14 +1,17 @@
+
 import { QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router'
 import { queryClient } from '@/lib/queryClient'
 import { AppRouter } from '@/routes/AppRouter'
+import { AuthProvider } from '@/features/auth'
 
-// Team lead only. Feature owners ask for provider changes (e.g. R3's AuthProvider).
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <AppRouter />
+        <AuthProvider>
+          <AppRouter />
+        </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
   )
